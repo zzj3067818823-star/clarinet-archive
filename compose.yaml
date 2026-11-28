@@ -1,0 +1,30 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: local-development-only
+      MYSQL_DATABASE: clarinet_archive
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      retries: 20
+  app:
+    build: .
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      APP_ID: clarinet-archive-local
+      APP_SECRET: local-development-only-change-before-public-deployment
+      DATABASE_URL: mysql://root:local-development-only@mysql:3306/clarinet_archive
+      KIMI_AGENTGW_API_KEY: ${KIMI_AGENTGW_API_KEY:-}
+      KIMI_AGENTGW_BASE_URL: ${KIMI_AGENTGW_BASE_URL:-}
+      KIMI_STORAGE_RESOURCE_ID: ${KIMI_STORAGE_RESOURCE_ID:-}
+    ports:
+      - "3000:3000"
+volumes:
+  mysql_data:

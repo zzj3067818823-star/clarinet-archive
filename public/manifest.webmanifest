@@ -1,0 +1,13 @@
+{
+  "name": "Clarinet Archive 单簧管曲谱库",
+  "short_name": "曲谱库",
+  "description": "上传、分类、检索和管理单簧管曲谱。",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ede9e8",
+  "theme_color": "#11232f",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
