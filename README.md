@@ -11,14 +11,18 @@
 - 按作品名、作曲家或难度排序，当前筛选条件可单独移除
 - 1450 余条公开目录按每批 60 条显示，避免大列表拖慢手机
 - PDF、MusicXML、MXL、MuseScore 本机导入，单文件上限 20 MB
+- 收录文件时自动读取文件名、PDF 首页和 MusicXML 元数据，并与内置目录核对；无法识别的必填字段会明确提示补充
 - 本机文件与来源目录可离线搜索、下载备份和删除
-- PDF 在作品详情中直接预览，其他格式下载后用对应软件打开
+- 点击曲谱先进入详情，再打开站内阅读器；PDF 使用 PDF.js 逐页绘制（含 JBig2 扫描件解码），MusicXML、MXL 可排版阅览，MuseScore 文件可下载后用对应软件打开
+- 查看文件、下载文件、本地打开三个入口适配电脑与手机；下载保留原始文件名，支持手机系统文件分享，本地打开使用新标签页
+- 微信内可直接阅读 PDF；受微信自身限制，保存原文件需按提示改用系统浏览器，支持文件分享的浏览器也可选择“存储到文件”
 - 可选上传文件到公开曲谱库，与私人离线副本分开
 - 只收录来源链接而不复制原站文件，链接也可只保存在本机
 - 作品详情、文件下载、原始来源跳转
 - 浏览器本地收藏，刷新后保留
 - 曲谱详情可设置练习阶段与每周目标，并直接开始计时
 - 练习计时支持暂停、继续和重置，也可手动补记日期、时长、速度与备注
+- 练习台与本机曲谱详情内置节拍器，拍号分子／分母均为 1–8，速度为 0–500 BPM
 - 练习台汇总本周时长、次数、累计时长、连续天数和最近七天分布
 - 计划状态与目标可随时修改，练习记录可确认后删除
 - 当前结果导出为带 UTF-8 BOM 的 CSV
@@ -83,6 +87,24 @@ npm run check
 npm run build
 npm start
 ```
+
+仅发布无需服务器的静态公开版时，使用以下构建；它会直接采用内置目录，并保留本机收录、阅读、下载、收藏和练习功能：
+
+```bash
+VITE_STATIC_ONLY=true npx vite build --outDir dist
+```
+
+Windows PowerShell 可使用 `$env:VITE_STATIC_ONLY="true"; npx vite build --outDir dist`。
+
+## GitHub Pages
+
+仓库的 `.github/workflows/deploy.yml` 会在 `main` 分支更新时自动构建静态公开版，并发布到：
+
+`https://zzj3067818823-star.github.io/clarinet-archive/`
+
+首次部署时，在仓库的 **Settings → Pages → Build and deployment → Source** 中选择 **GitHub Actions**。之后推送到 `main` 即可自动更新，也可在 **Actions** 中手动运行 **Deploy clarinet archive to GitHub Pages**。
+
+Pages 版本使用 `/clarinet-archive/` 子路径，不包含服务端数据库或对象存储。内置目录、本机收录、站内阅读、下载、收藏、练习台和节拍器可直接使用；本机曲谱和练习记录仍只保存在各自浏览器中，不会跨设备同步。
 
 ## Docker
 

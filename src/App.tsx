@@ -17,6 +17,7 @@ import { OPTIONS, type ScoreView } from "@contracts/score";
 import { trpc } from "@/providers/trpc";
 import { UploadDialog } from "@/components/UploadDialog";
 import { ScoreDetail } from "@/components/ScoreDetail";
+import { ScoreViewer } from "@/components/ScoreViewer";
 import { PracticeSessionDialog } from "@/components/PracticeSessionDialog";
 import { PracticeStudio } from "@/components/PracticeStudio";
 import { cacheCatalogue, getOfflineScores, readCachedCatalogue } from "@/lib/offline";
@@ -71,6 +72,7 @@ export default function App() {
   const [favorites, setFavorites] = useState<Set<number>>(readFavorites);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [selected, setSelected] = useState<ScoreView | null>(null);
+  const [viewerScore, setViewerScore] = useState<ScoreView | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [mobileFilters, setMobileFilters] = useState(false);
   const [practiceOpen, setPracticeOpen] = useState(false);
@@ -83,11 +85,12 @@ export default function App() {
   const [offlineVersion, setOfflineVersion] = useState(0);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
 
+  const staticOnly = import.meta.env.VITE_STATIC_ONLY === "true";
   const list = trpc.scores.list.useQuery(
     { q: deferredQuery, ...filters },
-    { retry: 1, enabled: isOnline },
+    { retry: 1, enabled: isOnline && !staticOnly },
   );
-  const stats = trpc.scores.stats.useQuery(undefined, { retry: 1, enabled: isOnline });
+  const stats = trpc.scores.stats.useQuery(undefined, { retry: 1, enabled: isOnline && !staticOnly });
 
   useEffect(() => {
     const update = () => setIsOnline(navigator.onLine);
@@ -117,7 +120,7 @@ export default function App() {
   }, [list.data, deferredQuery, filters]);
 
   const cachedCatalogue = useMemo(() => readCachedCatalogue(), []);
-  const usingLocalCatalogue = !isOnline || list.isError;
+  const usingLocalCatalogue = staticOnly || !isOnline || list.isError;
   const fallbackCatalogue = cachedCatalogue.length ? cachedCatalogue : EXAMPLE_SCORES;
   const remoteScores = list.data ?? fallbackCatalogue.filter(
     (score) => matchesCatalogue(score, deferredQuery, filters),
@@ -241,7 +244,7 @@ export default function App() {
         <nav className="main-nav" aria-label="曲谱视图">
           <button className={!practiceOpen && !favoritesOnly ? "active" : ""} onClick={() => showCatalogue(false)}><Library size={18} />全部曲谱<span>{totalCount}</span></button>
           <button className={!practiceOpen && favoritesOnly ? "active" : ""} onClick={() => showCatalogue(true)}><Bookmark size={18} />我的收藏<span>{favorites.size}</span></button>
-          <button className={practiceOpen ? "active" : ""} onClick={showPracticeStudio}><Timer size={18} />练习台<span>{sessions.length}</span></button>
+          <button className={practiceOpen ? "active practice-nav" : "practice-nav"} onClick={showPracticeStudio}><Timer size={18} />练习台<span>{sessions.length}</span></button>
         </nav>
         {!practiceOpen && filterContent}
       </aside>
@@ -319,12 +322,12 @@ export default function App() {
             <div className="score-list-header"><span>作品</span><span>分类</span><span>来源</span><span>操作</span></div>
             {scores.slice(0, visibleCount).map((score) => (
               <article className="score-row" key={score.id}>
-                <button className="score-main" onClick={() => setSelected(score)}>
+                <button className="score-main" onClick={() => setSelected(score)} aria-label={`查看${score.title}详情`}>
                   <span className="catalogue-number">{score.id < 0 ? "LOCAL" : score.catalogue || String(score.id).padStart(4, "0")}</span>
                   <span><strong>{formatScoreTitle(score)}</strong><small>{score.composer}</small></span>
                 </button>
                 <div className="score-category"><span>{score.instrumentation}</span><small>{score.period} · {score.genre} · {score.difficulty}</small></div>
-                <div className="score-source"><span>{score.id < 0 ? "本机曲谱" : score.sourceName}</span><small>{score.id < 0 ? "可离线使用" : score.fileKey ? "已存文件" : "来源目录"}</small></div>
+                <div className="score-source"><span>{score.id < 0 ? "本机曲谱" : score.sourceName}</span><small>{score.id < 0 ? "点击详情 · 可离线" : score.fileKey ? "已存文件" : "来源目录"}</small></div>
                 <div className="row-actions">
                   <button className={favorites.has(score.id) ? "favorite active" : "favorite"} onClick={() => toggleFavorite(score.id)} aria-label={favorites.has(score.id) ? `取消收藏${score.title}` : `收藏${score.title}`} aria-pressed={favorites.has(score.id)}><Bookmark size={18} fill={favorites.has(score.id) ? "currentColor" : "none"} /></button>
                   <button className="view-score" onClick={() => setSelected(score)} aria-label={`查看${score.title}详情`}>详情<ChevronRight size={16} /></button>
@@ -355,6 +358,7 @@ export default function App() {
         key={selected?.id ?? "closed"}
         score={selected}
         onClose={() => setSelected(null)}
+        onView={(score) => { setSelected(null); setViewerScore(score); }}
         favorite={selected ? favorites.has(selected.id) : false}
         onFavorite={() => selected && toggleFavorite(selected.id)}
         onError={notify}
@@ -363,6 +367,7 @@ export default function App() {
         onSavePracticePlan={(plan) => { updatePracticePlan(plan); notify("练习计划已保存"); }}
         onStartPractice={() => { if (!selected) return; const score = selected; setSelected(null); recordPractice(score); }}
       />
+      {viewerScore && <ScoreViewer score={viewerScore} onClose={() => { setSelected(viewerScore); setViewerScore(null); }} onNotify={notify} />}
       {practiceDialogOpen && (
         <PracticeSessionDialog
           scores={practiceScores}

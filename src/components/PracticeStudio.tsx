@@ -10,6 +10,7 @@ import {
   Trash2,
 } from "lucide-react";
 import type { ScoreView } from "@contracts/score";
+import { Metronome } from "@/components/Metronome";
 import {
   formatDuration,
   formatPracticeDate,
@@ -71,6 +72,8 @@ export function PracticeStudio({ scores, plans, sessions, onUpdatePlan, onRecord
           <button className="button secondary" onClick={onBrowse}><Library size={17} />去曲谱库选择</button>
         </div>
       </section>
+
+      <div className="practice-tools"><Metronome /></div>
 
       <section className="practice-stats" aria-label="练习统计">
         <article><Clock3 size={19} /><div><strong>{formatDuration(stats.weekMinutes)}</strong><span>本周练习</span></div></article>
