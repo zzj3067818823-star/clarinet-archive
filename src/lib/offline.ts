@@ -16,8 +16,13 @@ function database() {
   });
 }
 
+let lastGeneratedId = 0;
+
 export async function saveOfflineScore(metadata: OfflineMetadata, file?: File) {
-  const id = -Date.now();
+  const db = await database();
+  let id = Math.min(-Date.now(), lastGeneratedId - 1);
+  while (await db.get(STORE, id)) id -= 1;
+  lastGeneratedId = id;
   const record: OfflineRecord = {
     ...metadata,
     id,
@@ -28,7 +33,7 @@ export async function saveOfflineScore(metadata: OfflineMetadata, file?: File) {
     mimeType: file?.type || null,
     blob: file,
   };
-  await (await database()).put(STORE, record);
+  await db.put(STORE, record);
   return id;
 }
 

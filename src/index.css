@@ -609,3 +609,31 @@
   .recognition-status { padding: 11px 12px; }
   .file-actions .button { flex: 1 1 calc(50% - 8px); padding-inline: 10px; }
 }
+
+
+/* Batch score acquisition */
+.upload-queue { margin-top: 12px; border: 1px solid var(--border); background: var(--paper-50); }
+.queue-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--border); background: var(--paper-100); }
+.queue-heading strong { font-size: 13px; }
+.queue-heading span { color: var(--ink-500); font-size: 12px; text-align: right; }
+.queue-list { max-height: 224px; overflow-y: auto; }
+.queue-row { display: flex; align-items: center; border-bottom: 1px solid var(--border); }
+.queue-row:last-child { border-bottom: 0; }
+.queue-row.active { background: #fff9c4; box-shadow: inset 3px 0 var(--orange-500); }
+.queue-select { flex: 1; min-width: 0; min-height: 58px; display: flex; align-items: center; gap: 10px; padding: 9px 6px 9px 12px; border: 0; background: transparent; color: var(--ink-950); text-align: left; }
+.queue-file-icon { flex: none; display: grid; place-items: center; color: var(--orange-600); }
+.queue-file-copy { min-width: 0; display: block; }
+.queue-file-copy strong { display: block; overflow: hidden; color: var(--ink-950); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.queue-file-copy small { display: block; margin-top: 3px; color: var(--ink-500); font-size: 11px; line-height: 1.4; }
+.queue-remove { flex: none; width: 42px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; color: var(--ink-500); }
+.queue-remove:hover { color: var(--destructive); }
+.upload-fields { min-width: 0; margin: 0; padding: 0; border: 0; }
+.upload-fields:disabled { opacity: .75; }
+.form-error { white-space: pre-line; }
+
+@media (max-width: 640px) {
+  .queue-heading { align-items: flex-start; flex-direction: column; gap: 3px; }
+  .queue-heading span { text-align: left; }
+  .queue-list { max-height: 190px; }
+  .queue-select { padding-left: 10px; }
+}

@@ -29,7 +29,7 @@ const metadata = z.object({
   fileRole: z.string().min(1).max(40),
   sourceName: z.string().trim().min(1).max(80),
   sourceUrl: z.union([z.string().url(), z.literal("")]).optional(),
-  license: z.string().trim().min(1, "请确认版权或许可状态").max(120),
+  license: z.string().trim().max(120),
   notes: z.string().trim().max(3000).optional(),
 });
 
