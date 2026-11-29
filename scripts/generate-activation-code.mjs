@@ -13,4 +13,4 @@ for (let index = 0; index < count; index += 1) {
   console.log(`摘要：  "${hash}",\n`);
 }
 
-console.log("请只把摘要加入 src/lib/activationCodes.ts；激活码通过私下渠道发给用户，不要提交到仓库。");
+console.log("请只把摘要录入服务端激活码数据；激活码通过私下渠道发给用户，不要提交到仓库。");

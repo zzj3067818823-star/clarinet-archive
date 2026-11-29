@@ -23,6 +23,7 @@ jobs:
     env:
       VITE_STATIC_ONLY: "true"
       VITE_BASE_PATH: "/clarinet-archive/"
+      VITE_ACTIVATION_API_URL: "https://xk7kb3j3xdkq2.kimi.site"
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

@@ -76,7 +76,7 @@ export function ActivationDialog({ open, onClose, onActivate }: Props) {
         </div> : <form onSubmit={submit} className="activation-form">
           <div className="activation-intro"><LockKeyhole size={24} /><p>你目前可以浏览和搜索曲谱目录。输入激活码后，即可使用全部功能。</p></div>
           <label className="field"><span>激活码</span><input ref={inputRef} value={code} onChange={(event) => setCode(event.target.value)} placeholder="XXXX-XXXX-XXXX-XXXX" autoCapitalize="characters" autoComplete="off" spellCheck={false} disabled={pending} aria-describedby="activation-help" /></label>
-          <p id="activation-help" className="activation-help">字母不区分大小写，连字符可省略。激活状态仅保存在当前浏览器，清除浏览器数据后需要重新激活。</p>
+          <p id="activation-help" className="activation-help">每个激活码可激活两台设备，手机、平板、电脑均可。同一设备重复激活不占用新名额；首次激活需要联网。清除浏览器数据后可能被识别为新设备。</p>
           {error && <p className="form-error" role="alert">{error}</p>}
           <div className="dialog-actions"><button type="button" className="button secondary" onClick={onClose} disabled={pending}>继续参观</button><button className="button primary" disabled={pending}>{pending ? <LoaderCircle className="spin" size={18} /> : <KeyRound size={18} />}{pending ? "正在校验…" : "立即激活"}</button></div>
         </form>}

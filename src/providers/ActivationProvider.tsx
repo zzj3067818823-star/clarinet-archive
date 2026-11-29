@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { ActivationDialog } from "@/components/ActivationDialog";
-import { ACTIVATION_STORAGE_KEY, verifyActivationCode } from "@/lib/activation";
+import { ACTIVATION_STORAGE_KEY } from "@/lib/activation";
+import { activateWithServer } from "@/lib/activationApi";
 import { ActivationContext, type ActivationContextValue } from "@/providers/activationContext";
 
 function readActivation() {
@@ -16,7 +17,7 @@ export function ActivationProvider({ children }: { children: ReactNode }) {
     activated,
     requestActivation: () => { if (!activated) setOpen(true); },
     activate: async (code: string) => {
-      const valid = await verifyActivationCode(code);
+      const valid = await activateWithServer(code);
       if (!valid) return false;
       try { localStorage.setItem(ACTIVATION_STORAGE_KEY, "1"); }
       catch { /* Activation still works for this tab when storage is unavailable. */ }
