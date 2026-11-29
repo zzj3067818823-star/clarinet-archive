@@ -6,6 +6,8 @@ import {
   Download,
   HardDrive,
   Library,
+  LockKeyhole,
+  KeyRound,
   Music2,
   Plus,
   Search,
@@ -38,6 +40,7 @@ import {
   type ScoreSort,
 } from "@/lib/catalogue";
 import { EXAMPLE_SCORES } from "@/lib/examples";
+import { useActivation } from "@/providers/activationContext";
 
 const emptyFilters: CatalogueFilters = {
   instrumentation: "",
@@ -64,6 +67,7 @@ function readFavorites() {
 }
 
 export default function App() {
+  const { activated, requestActivation } = useActivation();
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
   const [filters, setFilters] = useState<CatalogueFilters>(emptyFilters);
@@ -226,7 +230,14 @@ export default function App() {
   );
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${activated ? "" : "is-locked"}`} onClickCapture={(event) => {
+      if (activated) return;
+      const target = event.target instanceof Element ? event.target.closest('[data-requires-activation="true"]') : null;
+      if (!target) return;
+      event.preventDefault();
+      event.stopPropagation();
+      requestActivation();
+    }}>
       <a className="skip-link" href="#library">{practiceOpen ? "跳到练习台" : "跳到曲谱目录"}</a>
       <header className="topbar">
         <button className="brand" onClick={() => { clearFilters(); setPracticeOpen(false); }} aria-label="返回全部曲谱">
@@ -235,8 +246,9 @@ export default function App() {
         </button>
         <div className="topbar-meta"><span className="status-dot" />{isOnline ? "本机优先 · 离线可用" : "当前离线 · 本机目录"}</div>
         <nav className="top-actions" aria-label="主要操作">
-          <button className="practice-open-button" onClick={showPracticeStudio} aria-label="打开练习台"><Timer size={18} /><span>练习台</span></button>
-          <button className="upload-button" onClick={() => setUploadOpen(true)}><Plus size={17} />收录曲谱</button>
+          {!activated && <button className="activation-open-button" onClick={requestActivation} aria-label="输入激活码"><KeyRound size={17} /><span>激活</span></button>}
+          <button className="practice-open-button" onClick={showPracticeStudio} aria-label="打开练习台" aria-disabled={!activated} data-requires-activation={!activated}><Timer size={18} /><span>练习台</span></button>
+          <button className="upload-button" onClick={() => setUploadOpen(true)} aria-disabled={!activated} data-requires-activation={!activated}><Plus size={17} />收录曲谱</button>
         </nav>
       </header>
 
@@ -244,12 +256,16 @@ export default function App() {
         <nav className="main-nav" aria-label="曲谱视图">
           <button className={!practiceOpen && !favoritesOnly ? "active" : ""} onClick={() => showCatalogue(false)}><Library size={18} />全部曲谱<span>{totalCount}</span></button>
           <button className={!practiceOpen && favoritesOnly ? "active" : ""} onClick={() => showCatalogue(true)}><Bookmark size={18} />我的收藏<span>{favorites.size}</span></button>
-          <button className={practiceOpen ? "active practice-nav" : "practice-nav"} onClick={showPracticeStudio}><Timer size={18} />练习台<span>{sessions.length}</span></button>
+          <button className={practiceOpen ? "active practice-nav" : "practice-nav"} onClick={showPracticeStudio} aria-disabled={!activated} data-requires-activation={!activated}><Timer size={18} />练习台<span>{sessions.length}</span></button>
         </nav>
         {!practiceOpen && filterContent}
       </aside>
 
       <main id="library" className="main-content">
+        {!activated && <section className="activation-banner" aria-label="参观模式提示">
+          <div><LockKeyhole size={22} /><div><strong>当前为参观模式</strong><p>可以浏览、搜索和筛选曲谱目录；激活后可查看文件、下载、收录、收藏、导出，并使用练习台与节拍器。</p></div></div>
+          <button className="button primary" onClick={requestActivation}><KeyRound size={17} />输入激活码</button>
+        </section>}
         {practiceOpen ? (
           <PracticeStudio
             scores={practiceScores}
@@ -299,7 +315,7 @@ export default function App() {
           <p><strong>{scores.length}</strong> 条结果{deferredQuery && <span> · “{deferredQuery}”</span>}</p>
           <div className="results-actions">
             <label className="sort-control"><ArrowUpDown size={14} /><span className="sr-only">排序方式</span><select value={sort} onChange={(event) => setSort(event.target.value as ScoreSort)} aria-label="排序方式"><option value="default">默认排序</option><option value="title">按作品名</option><option value="composer">按作曲家</option><option value="difficulty">按难度</option></select></label>
-            <button onClick={exportResults} disabled={!scores.length}><Download size={15} />导出 CSV</button>
+            <button onClick={exportResults} disabled={!scores.length} aria-disabled={!activated} data-requires-activation={!activated}><Download size={15} />导出 CSV</button>
           </div>
         </div>
 
@@ -329,7 +345,7 @@ export default function App() {
                 <div className="score-category"><span>{score.instrumentation}</span><small>{score.period} · {score.genre} · {score.difficulty}</small></div>
                 <div className="score-source"><span>{score.id < 0 ? "本机曲谱" : score.sourceName}</span><small>{score.id < 0 ? "点击详情 · 可离线" : score.fileKey ? "已存文件" : "来源目录"}</small></div>
                 <div className="row-actions">
-                  <button className={favorites.has(score.id) ? "favorite active" : "favorite"} onClick={() => toggleFavorite(score.id)} aria-label={favorites.has(score.id) ? `取消收藏${score.title}` : `收藏${score.title}`} aria-pressed={favorites.has(score.id)}><Bookmark size={18} fill={favorites.has(score.id) ? "currentColor" : "none"} /></button>
+                  <button className={favorites.has(score.id) ? "favorite active" : "favorite"} onClick={() => toggleFavorite(score.id)} aria-label={favorites.has(score.id) ? `取消收藏${score.title}` : `收藏${score.title}`} aria-pressed={favorites.has(score.id)} aria-disabled={!activated} data-requires-activation={!activated}><Bookmark size={18} fill={favorites.has(score.id) ? "currentColor" : "none"} /></button>
                   <button className="view-score" onClick={() => setSelected(score)} aria-label={`查看${score.title}详情`}>详情<ChevronRight size={16} /></button>
                 </div>
               </article>
