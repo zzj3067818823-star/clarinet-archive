@@ -41,6 +41,7 @@ import {
 } from "@/lib/catalogue";
 import { EXAMPLE_SCORES } from "@/lib/examples";
 import { useActivation } from "@/providers/activationContext";
+import { ContactAuthor } from "@/components/ContactAuthor";
 
 const emptyFilters: CatalogueFilters = {
   instrumentation: "",
@@ -67,7 +68,7 @@ function readFavorites() {
 }
 
 export default function App() {
-  const { activated, requestActivation } = useActivation();
+  const { activated, requestActivation, deactivate } = useActivation();
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
   const [filters, setFilters] = useState<CatalogueFilters>(emptyFilters);
@@ -230,7 +231,7 @@ export default function App() {
   );
 
   return (
-    <div className={`app-shell ${activated ? "" : "is-locked"}`} onClickCapture={(event) => {
+    <div className={`app-shell ${activated ? "" : "is-locked has-contact-bar"}`} onClickCapture={(event) => {
       if (activated) return;
       const target = event.target instanceof Element ? event.target.closest('[data-requires-activation="true"]') : null;
       if (!target) return;
@@ -239,6 +240,7 @@ export default function App() {
       requestActivation();
     }}>
       <a className="skip-link" href="#library">{practiceOpen ? "跳到练习台" : "跳到曲谱目录"}</a>
+      <ContactAuthor />
       <header className="topbar">
         <button className="brand" onClick={() => { clearFilters(); setPracticeOpen(false); }} aria-label="返回全部曲谱">
           <span className="brand-mark"><Music2 size={21} /></span>
@@ -246,7 +248,11 @@ export default function App() {
         </button>
         <div className="topbar-meta"><span className="status-dot" />{isOnline ? "本机优先 · 离线可用" : "当前离线 · 本机目录"}</div>
         <nav className="top-actions" aria-label="主要操作">
-          {!activated && <button className="activation-open-button" onClick={requestActivation} aria-label="输入激活码"><KeyRound size={17} /><span>激活</span></button>}
+          {activated ? (
+            <button className="activation-open-button deactivation-button" onClick={() => { deactivate(); notify("已在此设备取消激活，当前为参观模式"); }} aria-label="取消激活"><KeyRound size={17} /><span>取消激活</span></button>
+          ) : (
+            <button className="activation-open-button" onClick={requestActivation} aria-label="输入激活码"><KeyRound size={17} /><span>激活</span></button>
+          )}
           <button className="practice-open-button" onClick={showPracticeStudio} aria-label="打开练习台" aria-disabled={!activated} data-requires-activation={!activated}><Timer size={18} /><span>练习台</span></button>
           <button className="upload-button" onClick={() => setUploadOpen(true)} aria-disabled={!activated} data-requires-activation={!activated}><Plus size={17} />收录曲谱</button>
         </nav>

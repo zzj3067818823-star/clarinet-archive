@@ -4,6 +4,7 @@ export type ActivationContextValue = {
   activated: boolean;
   requestActivation: () => void;
   activate: (code: string) => Promise<boolean>;
+  deactivate: () => void;
 };
 
 export const ActivationContext = createContext<ActivationContextValue | null>(null);

@@ -24,6 +24,12 @@ export function ActivationProvider({ children }: { children: ReactNode }) {
       setActivated(true);
       return true;
     },
+    deactivate: () => {
+      try { localStorage.removeItem(ACTIVATION_STORAGE_KEY); }
+      catch { /* The in-memory state still returns to visitor mode. */ }
+      setOpen(false);
+      setActivated(false);
+    },
   }), [activated]);
 
   return (
