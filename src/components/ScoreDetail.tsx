@@ -107,19 +107,7 @@ export function ScoreDetail({ score, onClose, onView, favorite, onFavorite, onEr
           <div><dt>体裁</dt><dd>{score.genre}</dd></div>
           <div><dt>文件类型</dt><dd>{score.fileRole}</dd></div>
         </dl>
-        {score.id < 0 && score.fileKey && (activated ? <div className="detail-metronome"><Metronome compact /></div> : accessNotice("节拍器需激活后使用。"))}
-        <section className="detail-section detail-practice" aria-labelledby="detail-practice-title">
-          <div className="detail-practice-heading"><div><span className="mono-label">PRACTICE PLAN</span><h3 id="detail-practice-title">练习计划</h3></div>{practicePlan && <span>已加入练习台</span>}</div>
-          <div className="detail-practice-controls">
-            <label><span>练习阶段</span><select disabled={!activated} value={practiceStatus} onChange={(event) => setPracticeStatus(event.target.value as PracticeStatus)}>{Object.entries(PRACTICE_STATUS).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>
-            <label><span>每周目标（分钟）</span><input disabled={!activated} type="number" min="0" max="10080" step="5" value={targetMinutes} onChange={(event) => setTargetMinutes(Number(event.target.value))} /></label>
-          </div>
-          <div className="detail-practice-actions">
-            <button className="button secondary" aria-disabled={!activated} onClick={() => runActivated(() => onSavePracticePlan({ scoreId: score.id, title: score.title, composer: score.composer, status: practiceStatus, targetMinutes: Math.min(10080, Math.max(0, Math.round(targetMinutes) || 0)), updatedAt: new Date().toISOString() }))}><Save size={17} />保存计划</button>
-            <button className="button primary" aria-disabled={!activated} onClick={() => runActivated(onStartPractice)}><Play size={17} fill="currentColor" />开始练习</button>
-          </div>
-        </section>
-        <section className="detail-section"><h3>文件与来源</h3><div className="source-box"><FileText size={22} /><div><strong>{score.fileName || `${score.sourceName} 来源目录`}</strong><p>{score.fileSize !== null ? `${score.fileSize < 1024 * 1024 ? `${Math.max(1, Math.round(score.fileSize / 1024))} KB` : `${(score.fileSize / 1024 / 1024).toFixed(2)} MB`} · ${score.id < 0 ? "仅保存在本机，可离线打开" : score.mimeType}` : "本项目仅保存目录信息，未复制原站文件"}</p></div></div>
+        <section className="detail-section detail-files"><h3>文件与来源</h3><div className="source-box"><FileText size={22} /><div><strong>{score.fileName || `${score.sourceName} 来源目录`}</strong><p>{score.fileSize !== null ? `${score.fileSize < 1024 * 1024 ? `${Math.max(1, Math.round(score.fileSize / 1024))} KB` : `${(score.fileSize / 1024 / 1024).toFixed(2)} MB`} · ${score.id < 0 ? "仅保存在本机，可离线打开" : score.mimeType}` : "本项目仅保存目录信息，未复制原站文件"}</p></div></div>
           <div className="file-actions">
             {score.fileKey && <>
               <button className="button primary" aria-disabled={!activated} onClick={() => runActivated(() => onView(score))}><BookOpen size={17} />查看文件</button>
@@ -132,6 +120,18 @@ export function ScoreDetail({ score, onClose, onView, favorite, onFavorite, onEr
           </div>
           {score.fileKey && <p className="format-note">{!activated ? "激活后可查看、下载或在本地打开文件。" : fileKind === "other" ? "此格式请下载后使用对应的乐谱软件打开。" : isWeChatBrowser() ? "微信内可直接查看；下载请点右上角“···”并选择“在浏览器打开”。手机系统支持时，也可通过分享面板存储文件。" : "查看文件在站内阅读；本地打开会在设备的新标签页中显示原文件。"}</p>}
           {score.id < 0 && <button className="offline-delete" aria-disabled={!activated} onClick={() => runActivated(async () => { if (!window.confirm("从本机删除这份曲谱？此操作无法撤销。")) return; await deleteOfflineScore(score.id); onOfflineDeleted(); onClose(); })}><Trash2 size={16} />从本机删除</button>}
+        </section>
+        {score.id < 0 && score.fileKey && (activated ? <div className="detail-metronome"><Metronome compact /></div> : accessNotice("节拍器需激活后使用。"))}
+        <section className="detail-section detail-practice" aria-labelledby="detail-practice-title">
+          <div className="detail-practice-heading"><div><span className="mono-label">PRACTICE PLAN</span><h3 id="detail-practice-title">练习计划</h3></div>{practicePlan && <span>已加入练习台</span>}</div>
+          <div className="detail-practice-controls">
+            <label><span>练习阶段</span><select disabled={!activated} value={practiceStatus} onChange={(event) => setPracticeStatus(event.target.value as PracticeStatus)}>{Object.entries(PRACTICE_STATUS).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>
+            <label><span>每周目标（分钟）</span><input disabled={!activated} type="number" min="0" max="10080" step="5" value={targetMinutes} onChange={(event) => setTargetMinutes(Number(event.target.value))} /></label>
+          </div>
+          <div className="detail-practice-actions">
+            <button className="button secondary" aria-disabled={!activated} onClick={() => runActivated(() => onSavePracticePlan({ scoreId: score.id, title: score.title, composer: score.composer, status: practiceStatus, targetMinutes: Math.min(10080, Math.max(0, Math.round(targetMinutes) || 0)), updatedAt: new Date().toISOString() }))}><Save size={17} />保存计划</button>
+            <button className="button primary" aria-disabled={!activated} onClick={() => runActivated(onStartPractice)}><Play size={17} fill="currentColor" />开始练习</button>
+          </div>
         </section>
         {score.id < 0 && <section className="detail-section offline-status"><HardDrive size={18} /><p>这是本机副本，不会随网址同步到微信或其他设备。若要在手机查看，请在手机上重新收录同一文件；清除浏览器数据前请先备份。</p></section>}
         <section className="detail-section"><h3>版权与许可</h3><p>{score.license}</p><p className="muted-copy">下载、表演或再分发前，请核对具体版本的原始版权说明。本条目中的许可信息由收录者填写。</p></section>
