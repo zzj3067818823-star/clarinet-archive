@@ -375,7 +375,7 @@
 .target-empty { padding-top: 20px; }
 .target-empty p { margin: 0 0 8px; color: var(--ink-500); font-size: 13px; }
 .target-empty button, .section-add { min-height: 44px; display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; color: var(--orange-600); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
-.chart-total { padding-top: 8px; font-family: ui-monospace, monospace; }
+.chart-total { padding-top: 8px; font-family: ui-monospace, "PingFang SC", monospace; }
 .week-chart { height: 174px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; padding-top: 12px; }
 .day-bar { min-width: 0; display: grid; grid-template-rows: 18px 100px 20px 18px; gap: 2px; text-align: center; }
 .bar-value { color: var(--ink-700); font-family: ui-monospace, monospace; font-size: 10px; }
