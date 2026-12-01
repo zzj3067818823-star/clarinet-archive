@@ -1,7 +1,9 @@
 import { createContext, useContext } from "react";
+import type { ActivationDeviceInfo } from "@/lib/activationApi";
 
 export type ActivationContextValue = {
   activated: boolean;
+  deviceInfo: ActivationDeviceInfo;
   requestActivation: () => void;
   activate: (code: string) => Promise<boolean>;
   deactivate: () => void;

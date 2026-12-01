@@ -8,15 +8,25 @@ function response(status: number, body: object) {
 }
 
 describe("server activation", () => {
-  it("accepts a successful activation", async () => {
+  it("accepts a successful activation and reports device information", async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(response(200, { activated: true, deviceCount: 1, maxDevices: 2 }));
-    await expect(requestServerActivation("TEST-CODE-123456", deviceId, "https://api.example.com/", fetcher)).resolves.toBe(true);
+    await expect(requestServerActivation("TEST-CODE-123456", deviceId, "https://api.example.com/", fetcher)).resolves.toEqual({
+      deviceName: expect.any(String),
+      deviceCount: 1,
+      maxDevices: 2,
+    });
     expect(fetcher).toHaveBeenCalledWith("https://api.example.com/api/activation/activate", expect.objectContaining({ method: "POST" }));
+    const [, options] = fetcher.mock.calls[0];
+    expect(JSON.parse(String(options?.body))).toMatchObject({
+      code: "TEST-CODE-123456",
+      deviceId,
+      deviceLabel: expect.any(String),
+    });
   });
 
-  it("returns false for an invalid code", async () => {
+  it("returns null for an invalid code", async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(response(401, { activated: false, error: "INVALID_CODE" }));
-    await expect(requestServerActivation("WRONG-CODE-1234", deviceId, "https://api.example.com", fetcher)).resolves.toBe(false);
+    await expect(requestServerActivation("WRONG-CODE-1234", deviceId, "https://api.example.com", fetcher)).resolves.toBeNull();
   });
 
   it("shows the server's third-device error", async () => {
