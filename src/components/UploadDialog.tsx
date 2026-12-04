@@ -1,33 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { AlertCircle, CheckCircle2, FileUp, Link2, LoaderCircle, ScanLine, Upload, X } from "lucide-react";
-import { OPTIONS } from "@contracts/score";
+import { AlertCircle, BookOpenCheck, CheckCircle2, FileUp, Link2, LoaderCircle, ScanLine, Upload, X } from "lucide-react";
+import { OPTIONS, type ScoreView } from "@contracts/score";
 import { trpc } from "@/providers/trpc";
 import { saveOfflineScore } from "@/lib/offline";
 import { EXAMPLE_SCORES } from "@/lib/examples";
 import { recognizeScoreFile } from "@/lib/scoreRecognition";
+import { formatScoreTitle } from "@/lib/catalogue";
+import { createUploadForm, EMPTY_UPLOAD_FORM, type ScoreUploadForm } from "@/lib/uploadPrefill";
 
-type Props = { open: boolean; onClose: () => void; onSaved: (message: string) => void };
+type Props = { open: boolean; onClose: () => void; onSaved: (message: string) => void; prefillScore?: ScoreView | null };
 type Mode = "file" | "link";
 
-const initial = {
-  title: "",
-  originalTitle: "",
-  composer: "",
-  catalogue: "",
-  period: "古典",
-  genre: "奏鸣曲",
-  instrumentation: "单簧管与钢琴",
-  clarinetType: "未特别注明",
-  relation: "原作",
-  difficulty: "未评定",
-  fileRole: "完整乐谱",
-  sourceName: "个人收录",
-  sourceUrl: "",
-  license: "",
-  notes: "",
-};
-
-type ScoreForm = typeof initial;
+const initial = EMPTY_UPLOAD_FORM;
+type ScoreForm = ScoreUploadForm;
 type QueueItem = {
   key: string;
   file: File;
@@ -68,9 +53,9 @@ function validateFile(candidate: File | null) {
   return "";
 }
 
-export function UploadDialog({ open, onClose, onSaved }: Props) {
+export function UploadDialog({ open, onClose, onSaved, prefillScore = null }: Props) {
   const [mode, setMode] = useState<Mode>("file");
-  const [linkForm, setLinkForm] = useState(initial);
+  const [linkForm, setLinkForm] = useState(() => createUploadForm(prefillScore));
   const [items, setItems] = useState<QueueItem[]>([]);
   const [selectedKey, setSelectedKey] = useState("");
   const [confirmed, setConfirmed] = useState(false);
@@ -156,7 +141,7 @@ export function UploadDialog({ open, onClose, onSaved }: Props) {
       additions.push({
         key: `${Date.now()}-${nextFileKey++}`,
         file,
-        form: { ...initial },
+        form: createUploadForm(prefillScore),
         recognizedFields: [],
         recognitionNote: "等待自动识别…",
         recognizing: true,
@@ -179,15 +164,25 @@ export function UploadDialog({ open, onClose, onSaved }: Props) {
         });
         const recognitionLabels: Record<string, string> = { title: "作品名", originalTitle: "原文标题", composer: "作曲家", catalogue: "作品号", license: "版权信息" };
         const labels = entries.map(([key]) => recognitionLabels[key] ?? "分类信息");
-        setItems((old) => old.map((queued) => queued.key === item.key ? {
-          ...queued,
-          form: { ...queued.form, ...Object.fromEntries(entries) },
-          recognizedFields: entries.map(([key]) => key),
-          recognizing: false,
-          recognitionNote: result.contentError
-            ? "文件内容未能完整解析，已根据文件名和内置目录尽量填写。"
-            : entries.length ? `已自动识别：${[...new Set(labels)].join("、")}。请核对后保存。` : "未能可靠识别作品信息，请手动完善带星号的内容。",
-        } : queued));
+        setItems((old) => old.map((queued) => {
+          if (queued.key !== item.key) return queued;
+          // Detail-page metadata is the user's chosen catalogue entry. Recognition
+          // may fill its blanks, but must not replace it with weaker PDF metadata.
+          const applicableEntries = prefillScore
+            ? entries.filter(([key]) => !queued.form[key].trim())
+            : entries;
+          return {
+            ...queued,
+            form: { ...queued.form, ...Object.fromEntries(applicableEntries) },
+            recognizedFields: applicableEntries.map(([key]) => key),
+            recognizing: false,
+            recognitionNote: result.contentError
+              ? "文件内容未能完整解析，已根据文件名和内置目录尽量填写。"
+              : prefillScore
+                ? applicableEntries.length ? "已保留当前作品信息，并自动补充空白项。请核对后保存。" : "已保留当前作品与来源信息，请核对后保存。"
+                : entries.length ? `已自动识别：${[...new Set(labels)].join("、")}。请核对后保存。` : "未能可靠识别作品信息，请手动完善带星号的内容。",
+          };
+        }));
       } catch {
         updateItem(item.key, { recognizing: false, recognitionNote: "未能自动识别这份文件，请手动完善带星号的内容。" });
       }
@@ -209,7 +204,7 @@ export function UploadDialog({ open, onClose, onSaved }: Props) {
   }
 
   function resetAndClose() {
-    setLinkForm(initial);
+    setLinkForm(createUploadForm(prefillScore));
     setItems([]);
     setSelectedKey("");
     setConfirmed(false);
@@ -312,6 +307,10 @@ export function UploadDialog({ open, onClose, onSaved }: Props) {
           <button role="tab" aria-selected={mode === "link"} className={mode === "link" ? "active" : ""} onClick={() => changeMode("link")} disabled={pending}><Link2 size={17} />收录来源链接</button>
         </div>
         <form onSubmit={submit} className="upload-form">
+          {prefillScore && <div className="upload-prefill-notice" role="status">
+            <BookOpenCheck size={22} />
+            <div><strong>正在收录：{formatScoreTitle(prefillScore)}</strong><p>已带入作品、作曲家与来源信息。请选择刚下载到设备的曲谱文件，核对后保存，无需返回首页重新填写。</p></div>
+          </div>}
           {mode === "file" ? <>
             <label className={`dropzone ${items.length ? "has-file" : ""} ${dragging ? "is-dragging" : ""}`} aria-disabled={pending} onDragOver={(event) => { event.preventDefault(); if (!pending) setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={(event) => { event.preventDefault(); setDragging(false); void chooseFiles(Array.from(event.dataTransfer.files)); }}>
               <Upload size={24} /><strong>{items.length ? `继续添加曲谱（已选 ${items.length} 份）` : "点击选择或拖入曲谱文件（可多选）"}</strong><span>每份不超过 20 MB · 支持 PDF、MusicXML、MXL、MuseScore</span>

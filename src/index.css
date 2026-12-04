@@ -880,3 +880,22 @@
   .device-status-name { gap: 4px; }
   .device-status-count { padding-inline: 5px; }
 }
+
+
+/* Downloaded-score acquisition from a catalogue detail */
+.downloaded-upload-section {
+  margin: 4px 0 20px;
+  padding: 18px;
+  border: 1px solid #e3d675;
+  background: #fff9c4;
+}
+.downloaded-upload-copy { display: flex; align-items: flex-start; gap: 12px; }
+.downloaded-upload-copy > svg { flex: none; margin-top: 2px; color: var(--orange-600); }
+.downloaded-upload-copy h3 { margin: 0 0 6px; font-size: 16px; }
+.downloaded-upload-copy p { margin: 0; color: var(--ink-700); font-size: 13px; line-height: 1.7; }
+.downloaded-upload-section .button { width: 100%; margin-top: 16px; }
+.downloaded-upload-section small { display: block; margin-top: 10px; color: var(--ink-700); font-size: 12px; line-height: 1.6; }
+.upload-prefill-notice { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 18px; padding: 14px 16px; border: 1px solid #e3d675; background: #fff9c4; }
+.upload-prefill-notice > svg { flex: none; margin-top: 2px; color: var(--orange-600); }
+.upload-prefill-notice strong { display: block; font-size: 14px; }
+.upload-prefill-notice p { margin: 4px 0 0; color: var(--ink-700); font-size: 13px; line-height: 1.65; }

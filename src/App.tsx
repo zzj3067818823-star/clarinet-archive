@@ -81,6 +81,7 @@ export default function App() {
   const [selected, setSelected] = useState<ScoreView | null>(null);
   const [viewerScore, setViewerScore] = useState<ScoreView | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [uploadPrefill, setUploadPrefill] = useState<ScoreView | null>(null);
   const [mobileFilters, setMobileFilters] = useState(false);
   const [practiceOpen, setPracticeOpen] = useState(false);
   const [practiceDialogOpen, setPracticeDialogOpen] = useState(false);
@@ -260,7 +261,7 @@ export default function App() {
             <button className="activation-open-button" onClick={requestActivation} aria-label="输入激活码"><KeyRound size={17} /><span>激活</span></button>
           )}
           <button className="practice-open-button" onClick={showPracticeStudio} aria-label="打开练习台" aria-disabled={!activated} data-requires-activation={!activated}><Timer size={18} /><span>练习台</span></button>
-          <button className="upload-button" onClick={() => setUploadOpen(true)} aria-disabled={!activated} data-requires-activation={!activated}><Plus size={17} />收录曲谱</button>
+          <button className="upload-button" onClick={() => { setUploadPrefill(null); setUploadOpen(true); }} aria-disabled={!activated} data-requires-activation={!activated}><Plus size={17} />收录曲谱</button>
         </nav>
       </header>
 
@@ -381,7 +382,7 @@ export default function App() {
           </aside>
         </div>
       )}
-      <UploadDialog open={uploadOpen} onClose={() => setUploadOpen(false)} onSaved={(message) => { setOfflineVersion((version) => version + 1); notify(message); }} />
+      <UploadDialog key={uploadPrefill?.id ?? "general"} open={uploadOpen} prefillScore={uploadPrefill} onClose={() => setUploadOpen(false)} onSaved={(message) => { setOfflineVersion((version) => version + 1); notify(message); }} />
       <ScoreDetail
         key={selected?.id ?? "closed"}
         score={selected}
@@ -394,6 +395,7 @@ export default function App() {
         practicePlan={selected ? plans.find((plan) => plan.scoreId === selected.id) : undefined}
         onSavePracticePlan={(plan) => { updatePracticePlan(plan); notify("练习计划已保存"); }}
         onStartPractice={() => { if (!selected) return; const score = selected; setSelected(null); recordPractice(score); }}
+        onUploadDownloaded={(score) => { setSelected(null); setUploadPrefill(score); setUploadOpen(true); }}
       />
       {viewerScore && <ScoreViewer score={viewerScore} onClose={() => { setSelected(viewerScore); setViewerScore(null); }} onNotify={notify} />}
       {practiceDialogOpen && (

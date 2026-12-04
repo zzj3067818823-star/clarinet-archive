@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, Bookmark, BookmarkCheck, Download, ExternalLink, FileText, HardDrive, LoaderCircle, LockKeyhole, Play, Save, Trash2, X } from "lucide-react";
+import { BookOpen, Bookmark, BookmarkCheck, Download, ExternalLink, FileText, FileUp, HardDrive, LoaderCircle, LockKeyhole, Play, Save, Trash2, X } from "lucide-react";
 import type { ScoreView } from "@contracts/score";
 import { trpc } from "@/providers/trpc";
 import { Metronome } from "@/components/Metronome";
@@ -20,9 +20,10 @@ type Props = {
   practicePlan?: PracticePlan;
   onSavePracticePlan: (plan: PracticePlan) => void;
   onStartPractice: () => void;
+  onUploadDownloaded: (score: ScoreView) => void;
 };
 
-export function ScoreDetail({ score, onClose, onView, favorite, onFavorite, onError, onOfflineDeleted, practicePlan, onSavePracticePlan, onStartPractice }: Props) {
+export function ScoreDetail({ score, onClose, onView, favorite, onFavorite, onError, onOfflineDeleted, practicePlan, onSavePracticePlan, onStartPractice, onUploadDownloaded }: Props) {
   const [loading, setLoading] = useState<"download" | "local" | null>(null);
   const [practiceStatus, setPracticeStatus] = useState<PracticeStatus>(practicePlan?.status ?? "not_started");
   const [targetMinutes, setTargetMinutes] = useState<number>(practicePlan?.targetMinutes ?? 120);
@@ -65,7 +66,7 @@ export function ScoreDetail({ score, onClose, onView, favorite, onFavorite, onEr
     try {
       const blob = await getScoreBlob(score!, resolveRemoteUrl);
       const result = await downloadBlob(blob, score!.fileName || `${score!.title}.pdf`);
-      if (result !== "cancelled") onError(downloadResultMessage(result));
+      if (result !== "cancelled") onError(`${downloadResultMessage(result)}。记得使用本页下方“上传已下载谱子”，把文件加入本机曲谱库。`);
     } catch (reason) {
       onError(reason instanceof Error ? reason.message : "下载失败，请稍后重试。");
     } finally { setLoading(null); }
@@ -121,6 +122,11 @@ export function ScoreDetail({ score, onClose, onView, favorite, onFavorite, onEr
           {score.fileKey && <p className="format-note">{!activated ? "激活后可查看、下载或在本地打开文件。" : fileKind === "other" ? "此格式请下载后使用对应的乐谱软件打开。" : isWeChatBrowser() ? "微信内可直接查看；下载请点右上角“···”并选择“在浏览器打开”。手机系统支持时，也可通过分享面板存储文件。" : "查看文件在站内阅读；本地打开会在设备的新标签页中显示原文件。"}</p>}
           {score.id < 0 && <button className="offline-delete" aria-disabled={!activated} onClick={() => runActivated(async () => { if (!window.confirm("从本机删除这份曲谱？此操作无法撤销。")) return; await deleteOfflineScore(score.id); onOfflineDeleted(); onClose(); })}><Trash2 size={16} />从本机删除</button>}
         </section>
+        {score.id > 0 && <section className="detail-section downloaded-upload-section" aria-labelledby="downloaded-upload-title">
+          <div className="downloaded-upload-copy"><FileUp size={22} /><div><h3 id="downloaded-upload-title">已经下载了这份谱子？</h3><p>记得在这里上传，把它加入你的本机曲谱库。当前作品与来源信息会自动带入，无需返回首页重新填写。</p></div></div>
+          <button className="button primary" aria-disabled={!activated} onClick={() => runActivated(() => onUploadDownloaded(score))}><FileUp size={18} />上传已下载谱子</button>
+          <small>选择一次设备中的文件即可；上传前仍可核对或修改自动识别的信息。</small>
+        </section>}
         {score.id < 0 && score.fileKey && (activated ? <div className="detail-metronome"><Metronome compact /></div> : accessNotice("节拍器需激活后使用。"))}
         <section className="detail-section detail-practice" aria-labelledby="detail-practice-title">
           <div className="detail-practice-heading"><div><span className="mono-label">PRACTICE PLAN</span><h3 id="detail-practice-title">练习计划</h3></div>{practicePlan && <span>已加入练习台</span>}</div>
