@@ -13,6 +13,7 @@ type Props = {
   strokes: Stroke[];
   onStroke: (page: number, stroke: Stroke) => void;
   lazy?: boolean;
+  showPageNumber?: boolean;
 };
 
 function drawStroke(context: CanvasRenderingContext2D, stroke: Stroke, width: number, height: number) {
@@ -28,7 +29,7 @@ function drawStroke(context: CanvasRenderingContext2D, stroke: Stroke, width: nu
   const lineWidth = Math.max(1, stroke.size * width);
   if (points.length === 1) {
     context.beginPath();
-    context.arc(points[0].x, points[0].y, lineWidth / 2, 0, Math.PI * 2);
+    context.arc(points[0].x, points[0].y, lineWidth / 2, Math.PI * 2);
     context.fill();
     context.restore();
     return;
@@ -53,7 +54,7 @@ function drawStroke(context: CanvasRenderingContext2D, stroke: Stroke, width: nu
   context.restore();
 }
 
-export function PdfPage({ pdf, pageNumber, width, tool, color, penSize, annotating, strokes, onStroke, lazy = false }: Props) {
+export function PdfPage({ pdf, pageNumber, width, tool, color, penSize, annotating, strokes, onStroke, lazy = false, showPageNumber = true }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const pdfCanvasRef = useRef<HTMLCanvasElement>(null);
   const inkCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -188,7 +189,7 @@ export function PdfPage({ pdf, pageNumber, width, tool, color, penSize, annotati
         />
         {error && <div className="page-error" role="alert">{error}</div>}
       </> : <div className="page-placeholder" style={{ height }}><span>第 {pageNumber} 页</span><small>滚动到附近时加载</small></div>}
-      <span className="page-number">{pageNumber}</span>
+      {showPageNumber && <span className="page-number">{pageNumber}</span>}
     </div>
   );
 }

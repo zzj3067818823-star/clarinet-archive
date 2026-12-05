@@ -7,7 +7,7 @@ const desktopPage = {
   zoom: 1,
   continuous: false,
   aspect: 1.414,
-  fitHeight: true,
+  fitMode: "page" as const,
 };
 
 describe("reader layout", () => {
@@ -36,12 +36,17 @@ describe("reader layout", () => {
   });
 
   it("keeps mobile width fitting and desktop continuous scrolling", () => {
-    expect(fittedPageWidth({ ...desktopPage, stageWidth: 375, pagesPerView: 1, fitHeight: false })).toBe(335);
+    expect(fittedPageWidth({ ...desktopPage, stageWidth: 375, pagesPerView: 1, fitMode: "width" })).toBe(335);
     expect(fittedPageWidth({ ...desktopPage, pagesPerView: 1, continuous: true })).toBe(1000);
   });
 
   it("scales the fitted page without exceeding the zoom cap", () => {
     expect(fittedPageWidth({ ...desktopPage, pagesPerView: 1, zoom: 1.5 })).toBe(676);
     expect(fittedPageWidth({ ...desktopPage, stageWidth: 5000, stageHeight: 3000, pagesPerView: 1, zoom: 2 })).toBe(2000);
+  });
+
+  it("supports actual PDF size independent of the viewport", () => {
+    expect(fittedPageWidth({ ...desktopPage, stageWidth: 375, pagesPerView: 1, fitMode: "actual", actualWidth: 612 })).toBe(816);
+    expect(fittedPageWidth({ ...desktopPage, pagesPerView: 1, fitMode: "actual", actualWidth: 612, zoom: 1.5 })).toBe(1224);
   });
 });

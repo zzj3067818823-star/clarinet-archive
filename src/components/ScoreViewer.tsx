@@ -93,7 +93,7 @@ export function ScoreViewer({ score, onClose, onNotify }: Props) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        if (document.fullscreenElement || viewerRef.current?.querySelector(".reader-app.is-immersive")) return;
+        if (document.fullscreenElement || viewerRef.current?.querySelector(".reader-app.is-immersive, .reader-mode-menu, .tool-bag, .stage-hint.is-inking")) return;
         onClose();
       }
       if (event.key !== "Tab") return;

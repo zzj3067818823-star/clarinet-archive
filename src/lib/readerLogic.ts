@@ -1,5 +1,6 @@
 export type PageDirection = "horizontal" | "vertical" | "continuous";
 export type PagesPerView = 1 | 2 | 4;
+export type FitMode = "width" | "page" | "actual";
 
 export function clampZoom(value: number) {
   return Math.min(2, Math.max(0.5, Math.round(value * 20) / 20));
@@ -33,7 +34,8 @@ type PageWidthOptions = {
   zoom: number;
   continuous: boolean;
   aspect: number;
-  fitHeight: boolean;
+  fitMode: FitMode;
+  actualWidth?: number;
 };
 
 export function fittedPageWidth({
@@ -43,13 +45,16 @@ export function fittedPageWidth({
   zoom,
   continuous,
   aspect,
-  fitHeight,
+  fitMode,
+  actualWidth = 612,
 }: PageWidthOptions) {
+  if (fitMode === "actual") return Math.max(120, Math.floor(actualWidth * (96 / 72) * zoom));
+
   const columns = columnsFor(pagesPerView);
   const gap = pagesPerView === 1 ? 0 : 16;
   const usableWidth = Math.max(220, stageWidth - (continuous ? 56 : 40) - gap * (columns - 1));
   const widthFit = (usableWidth / columns) * zoom;
-  if (!fitHeight) return Math.max(120, Math.floor(widthFit));
+  if (fitMode === "width") return Math.max(120, Math.floor(widthFit));
   if (continuous) return Math.max(120, Math.floor(Math.min(widthFit, 1000 * zoom)));
 
   const rows = pagesPerView === 4 ? 2 : 1;
