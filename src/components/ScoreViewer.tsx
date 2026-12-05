@@ -92,7 +92,10 @@ export function ScoreViewer({ score, onClose, onNotify }: Props) {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        if (document.fullscreenElement || viewerRef.current?.querySelector(".reader-app.is-immersive")) return;
+        onClose();
+      }
       if (event.key !== "Tab") return;
       const focusable = viewerRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], [tabindex="0"]');
       if (!focusable?.length) return;
@@ -179,7 +182,7 @@ export function ScoreViewer({ score, onClose, onNotify }: Props) {
       <main className="reader-content">
         {error && <div className="reader-error" role="alert">{error}</div>}
         {loading && kind !== "other" && <div className="reader-loading"><LoaderCircle className="spin" size={30} /><p>正在打开曲谱…</p></div>}
-        {!loading && kind === "pdf" && pdfData && <PdfScore data={pdfData} fileName={score.fileName || `${score.title}.pdf`} />}
+        {!loading && kind === "pdf" && pdfData && <PdfScore data={pdfData} fileName={score.fileName || `${score.title}.pdf`} storageKey={`score-${score.id}`} />}
         {!loading && kind === "musicxml" && musicData && <MusicXmlScore data={musicData} extension={score.fileName?.split(".").pop()?.toLowerCase() ?? "xml"} />}
         {!loading && kind === "other" && <div className="reader-unsupported"><FileQuestion size={38} /><h2>此格式需要对应的乐谱软件</h2><p>MuseScore 文件暂不能在浏览器中排版。请下载后使用 MuseScore 打开；PDF、MusicXML 和 MXL 可直接在站内阅览。</p><button className="button primary" onClick={() => void download()}><Download size={17} />下载原文件</button></div>}
       </main>
