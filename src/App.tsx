@@ -1,5 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import {
+  Archive,
   ArrowUpDown,
   Bookmark,
   ChevronRight,
@@ -18,6 +19,7 @@ import {
 import { OPTIONS, type ScoreView } from "@contracts/score";
 import { trpc } from "@/providers/trpc";
 import { UploadDialog } from "@/components/UploadDialog";
+import { BackupDialog } from "@/components/BackupDialog";
 import { ScoreDetail } from "@/components/ScoreDetail";
 import { ScoreViewer } from "@/components/ScoreViewer";
 import { PracticeSessionDialog } from "@/components/PracticeSessionDialog";
@@ -82,6 +84,7 @@ export default function App() {
   const [selected, setSelected] = useState<ScoreView | null>(null);
   const [viewerScore, setViewerScore] = useState<ScoreView | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [backupOpen, setBackupOpen] = useState(false);
   const [uploadPrefill, setUploadPrefill] = useState<ScoreView | null>(null);
   const [mobileFilters, setMobileFilters] = useState(false);
   const [practiceOpen, setPracticeOpen] = useState(false);
@@ -262,6 +265,7 @@ export default function App() {
             <button className="activation-open-button" onClick={requestActivation} aria-label="输入激活码"><KeyRound size={17} /><span>激活</span></button>
           )}
           <button className="practice-open-button" onClick={showPracticeStudio} aria-label="打开练习台" aria-disabled={!activated} data-requires-activation={!activated}><Timer size={18} /><span>练习台</span></button>
+          <button className="backup-open-button" onClick={() => setBackupOpen(true)} aria-label="备份与恢复"><Archive size={17} /><span>备份</span></button>
           <button className="upload-button" onClick={() => { setUploadPrefill(null); setUploadOpen(true); }} aria-disabled={!activated} data-requires-activation={!activated}><Plus size={17} />收录曲谱</button>
         </nav>
       </header>
@@ -384,6 +388,17 @@ export default function App() {
         </div>
       )}
       <UploadDialog key={uploadPrefill?.id ?? "general"} open={uploadOpen} prefillScore={uploadPrefill} onClose={() => setUploadOpen(false)} onSaved={(message) => { setOfflineVersion((version) => version + 1); notify(message); }} />
+      <BackupDialog
+        open={backupOpen}
+        onClose={() => setBackupOpen(false)}
+        onNotify={notify}
+        onRestored={() => {
+          setOfflineVersion((version) => version + 1);
+          setPlans(readPracticePlans());
+          setSessions(readPracticeSessions());
+          setFavorites(readFavorites());
+        }}
+      />
       <ScoreDetail
         key={selected?.id ?? "closed"}
         score={selected}

@@ -37,8 +37,8 @@ export type PracticeSessionInput = {
   practicedAt?: Date;
 };
 
-const PLANS_KEY = "clarinet-practice-plans";
-const SESSIONS_KEY = "clarinet-practice-sessions";
+export const PLANS_KEY = "clarinet-practice-plans";
+export const SESSIONS_KEY = "clarinet-practice-sessions";
 
 function readList<T>(key: string): T[] {
   try {
