@@ -29,7 +29,7 @@ function drawStroke(context: CanvasRenderingContext2D, stroke: Stroke, width: nu
   const lineWidth = Math.max(1, stroke.size * width);
   if (points.length === 1) {
     context.beginPath();
-    context.arc(points[0].x, points[0].y, lineWidth / 2, Math.PI * 2);
+    context.arc(points[0].x, points[0].y, lineWidth / 2, 0, Math.PI * 2);
     context.fill();
     context.restore();
     return;
