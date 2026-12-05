@@ -43,6 +43,7 @@ import { EXAMPLE_SCORES } from "@/lib/examples";
 import { useActivation } from "@/providers/activationContext";
 import { ContactAuthor } from "@/components/ContactAuthor";
 import { DeactivationDialog } from "@/components/DeactivationDialog";
+import { UpdateAnnouncement } from "@/components/UpdateAnnouncement";
 
 const emptyFilters: CatalogueFilters = {
   instrumentation: "",
@@ -421,6 +422,7 @@ export default function App() {
           notify("已在此设备取消激活，当前为参观模式");
         }}
       />
+      <UpdateAnnouncement />
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   );
